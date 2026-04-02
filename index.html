@@ -1,223 +1,73 @@
 <!DOCTYPE html>
-<html>
+<html lang="es">
 <head>
-<meta charset="UTF-8">
-<title>Casa de Mamá</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mi Restaurante - Google Maps Clon</title>
+    <script src="https://kit.fontawesome.com/a076d05399.js" crossorigin="anonymous"></script>
+    <style>
+        body { font-family: 'Roboto', sans-serif; margin: 0; color: #3c4043; background: #fff; }
+        .header-img { width: 100%; height: 200px; object-fit: cover; }
+        .content { padding: 16px; }
+        h1 { font-size: 22px; margin: 0; font-weight: 400; }
+        .rating-summary { color: #70757a; font-size: 14px; margin: 4px 0; }
+        .stars { color: #fbbc04; }
+        .status { color: #d93025; font-weight: bold; } /* Rojo para "Cerrado" */
+        
+        /* Botones Azules Google */
+        .actions { display: flex; justify-content: space-around; margin: 20px 0; border-bottom: 1px solid #e8eaed; padding-bottom: 15px; }
+        .action-btn { text-align: center; color: #1a73e8; text-decoration: none; font-size: 12px; }
+        .icon-circle { width: 40px; height: 40px; border: 1px solid #e8eaed; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-bottom: 8px; font-size: 18px; }
 
-<style>
-body {
-  font-family: Arial, sans-serif;
-  background:#f1f3f4;
-  margin:0;
-}
+        /* Pestañas */
+        .tabs { display: flex; border-bottom: 1px solid #e8eaed; margin-bottom: 15px; }
+        .tab { padding: 10px 20px; font-weight: 500; color: #70757a; border-bottom: 3px solid transparent; }
+        .tab.active { color: #1a73e8; border-bottom: 3px solid #1a73e8; }
 
-.container {
-  max-width:700px;
-  margin:auto;
-  padding:20px;
-}
+        /* Botón Añadir Reseña */
+        .add-review-btn { width: 100%; padding: 10px; border: 1px solid #1a73e8; border-radius: 20px; background: white; color: #1a73e8; font-weight: 500; margin-bottom: 20px; cursor: pointer; }
 
-/* HEADER tipo Google */
-.header {
-  background:white;
-  padding:15px;
-  border-radius:12px;
-  margin-bottom:15px;
-}
-
-.rating-big {
-  font-size:40px;
-  font-weight:bold;
-}
-
-.stars {
-  color:#fbbc04;
-  font-size:18px;
-}
-
-/* TARJETAS */
-.card {
-  background:white;
-  padding:15px;
-  border-radius:12px;
-  margin-bottom:10px;
-  box-shadow:0 1px 3px rgba(0,0,0,0.1);
-}
-
-/* USER */
-.user {
-  display:flex;
-  align-items:center;
-  gap:10px;
-}
-
-.avatar {
-  width:40px;
-  height:40px;
-  border-radius:50%;
-  background:#ccc;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  font-weight:bold;
-}
-
-/* FORM */
-.form input, .form textarea {
-  width:100%;
-  margin-top:8px;
-  padding:10px;
-  border-radius:8px;
-  border:1px solid #ddd;
-}
-
-button {
-  margin-top:10px;
-  background:#1a73e8;
-  color:white;
-  border:none;
-  padding:10px;
-  border-radius:8px;
-  cursor:pointer;
-}
-
-/* ESTRELLAS CLICK */
-.star-select span {
-  font-size:25px;
-  cursor:pointer;
-  color:#ccc;
-}
-
-.star-select .active {
-  color:#fbbc04;
-}
-</style>
+        /* Lista de Reseñas */
+        .review { margin-bottom: 20px; border-bottom: 1px solid #f1f3f4; padding-bottom: 15px; }
+        .user-info { display: flex; align-items: center; margin-bottom: 8px; }
+        .user-img { width: 32px; height: 32px; border-radius: 50%; background: #ccc; margin-right: 10px; }
+        .user-name { font-weight: 500; font-size: 14px; }
+        .review-meta { font-size: 12px; color: #70757a; margin-bottom: 8px; }
+    </style>
 </head>
-
 <body>
 
-<div class="container">
+    <img src="https://via.placeholder.com/600x200" class="header-img" alt="Restaurante">
 
-  <!-- HEADER -->
-  <div class="header">
-    <h2>🍽️ Casa de Mamá</h2>
-    <div class="rating-big" id="media">0.0</div>
-    <div class="stars" id="starsMedia"></div>
-    <div id="total"></div>
-  </div>
-
-  <!-- FORM -->
-  <div class="card form">
-    <h3>Escribe una reseña</h3>
-    <input id="nombre" placeholder="Tu nombre">
-
-    <div class="star-select" id="selector">
-      <span onclick="setStar(1)">★</span>
-      <span onclick="setStar(2)">★</span>
-      <span onclick="setStar(3)">★</span>
-      <span onclick="setStar(4)">★</span>
-      <span onclick="setStar(5)">★</span>
-    </div>
-
-    <textarea id="comentario" placeholder="¿Qué tal la comida?"></textarea>
-    <button onclick="enviar()">Publicar</button>
-  </div>
-
-  <!-- REVIEWS -->
-  <div id="reviews"></div>
-
-</div>
-
-<script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-import { getFirestore, collection, addDoc, getDocs, query, orderBy } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
-
-const firebaseConfig = {
-  apiKey: "TU_API_KEY",
-  authDomain: "TU_PROYECTO.firebaseapp.com",
-  projectId: "TU_PROYECTO",
-};
-
-const app = initializeApp(firebaseConfig);
-const db = getFirestore(app);
-
-let selected = 0;
-
-window.setStar = function(n) {
-  selected = n;
-  const stars = document.querySelectorAll("#selector span");
-  stars.forEach((s,i)=> {
-    s.classList.toggle("active", i < n);
-  });
-}
-
-function tiempo(fecha){
-  const diff = (Date.now() - fecha)/1000;
-  if(diff < 60) return "Hace unos segundos";
-  if(diff < 3600) return "Hace " + Math.floor(diff/60) + " min";
-  if(diff < 86400) return "Hace " + Math.floor(diff/3600) + " h";
-  return "Hace " + Math.floor(diff/86400) + " días";
-}
-
-async function cargar() {
-  const q = query(collection(db,"reviews"), orderBy("fecha","desc"));
-  const snap = await getDocs(q);
-
-  let total = 0;
-  let count = 0;
-  let html = "";
-
-  snap.forEach(doc => {
-    const d = doc.data();
-    total += d.nota;
-    count++;
-
-    html += `
-    <div class="card">
-      <div class="user">
-        <div class="avatar">${d.nombre[0].toUpperCase()}</div>
-        <div>
-          <b>${d.nombre}</b><br>
-          <small>${tiempo(d.fecha)}</small>
+    <div class="content">
+        <h1>Nombre de tu Restaurante</h1>
+        <div class="rating-summary">
+            3,5 <span class="stars">★★★★☆</span> (745) • Pizza • <span class="status">Cerrado</span>
         </div>
-      </div>
-      <div class="stars">${"★".repeat(d.nota)}</div>
-      <p>${d.comentario}</p>
+
+        <div class="actions">
+            <div class="action-btn"><div class="icon-circle">📞</div>RECOGER</div>
+            <div class="action-btn"><div class="icon-circle">🚲</div>ENVÍO</div>
+            <div class="action-btn"><div class="icon-circle">📍</div>CÓMO LLEGAR</div>
+            <div class="action-btn"><div class="icon-circle">🌐</div>SITIO WEB</div>
+        </div>
+
+        <div class="tabs">
+            <div class="tab">Menú</div>
+            <div class="tab active">Reseñas</div>
+        </div>
+
+        <button class="add-review-btn" onclick="alert('Aquí conectaríamos tu formulario')">+ Añadir reseña</button>
+
+        <div class="review">
+            <div class="user-info">
+                <div class="user-img"></div>
+                <div class="user-name">Tobias Rogers</div>
+            </div>
+            <div class="review-meta">5/5 • Hace 2 meses</div>
+            <div class="review-text">Los empleados son súper amables y la pizza es brutal.</div>
+        </div>
     </div>
-    `;
-  });
-
-  document.getElementById("reviews").innerHTML = html;
-
-  if(count > 0){
-    const media = (total/count).toFixed(1);
-    document.getElementById("media").innerText = media;
-    document.getElementById("starsMedia").innerText = "★".repeat(Math.round(media));
-    document.getElementById("total").innerText = count + " reseñas";
-  }
-}
-
-window.enviar = async function(){
-  const nombre = document.getElementById("nombre").value;
-  const comentario = document.getElementById("comentario").value;
-
-  if(!nombre || !comentario || selected === 0){
-    alert("Completa todo 😅");
-    return;
-  }
-
-  await addDoc(collection(db,"reviews"),{
-    nombre,
-    comentario,
-    nota: selected,
-    fecha: Date.now()
-  });
-
-  location.reload();
-}
-
-cargar();
-</script>
 
 </body>
 </html>
